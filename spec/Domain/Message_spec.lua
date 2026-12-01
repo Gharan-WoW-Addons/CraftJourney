@@ -21,20 +21,20 @@ describe("Message", function()
     assert.are.equal(ExpectedMessage, ActualMessage)
   end)
 
-  it("should prefix a message in French", function()
+  it("should display help in French", function()
     local ns = Addon.load("src/Locales/frFR.lua", "src/Domain/Message.lua")
 
-    local ExpectedMessage = "|cffff8000Craft Journey|r : Bonjour"
-    local ActualMessage = ns.Message.prefix(ns.Locales.frFR, "Bonjour")
+    local ExpectedMessage = "|cffff8000Craft Journey|r : aucune commande disponible pour l'instant."
+    local ActualMessage = ns.Message.help(ns.Locales.frFR)
 
     assert.are.equal(ExpectedMessage, ActualMessage)
   end)
 
-  it("should prefix a message in English", function()
+  it("should display help in English", function()
     local ns = Addon.load("src/Locales/enUS.lua", "src/Domain/Message.lua")
 
-    local ExpectedMessage = "|cffff8000Craft Journey|r: Hello"
-    local ActualMessage = ns.Message.prefix(ns.Locales.enUS, "Hello")
+    local ExpectedMessage = "|cffff8000Craft Journey|r: no commands available yet."
+    local ActualMessage = ns.Message.help(ns.Locales.enUS)
 
     assert.are.equal(ExpectedMessage, ActualMessage)
   end)

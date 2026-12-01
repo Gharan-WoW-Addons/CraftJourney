@@ -19,3 +19,10 @@ read_globals = {
   "CreateFrame",
   "GetLocale",
 }
+
+-- WoW globals the addon writes to: the /cj slash command is registered by setting
+-- SLASH_CRAFTJOURNEY1 and storing its handler in SlashCmdList.
+globals = {
+  "SLASH_CRAFTJOURNEY1",
+  "SlashCmdList",
+}
