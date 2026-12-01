@@ -148,7 +148,7 @@ Configuration files: `.busted`, `.luacov`, `.luacheckrc`, `stylua.toml`.
 
 ### Tests
 
-Tests live in `spec/` and end with `_spec.lua`. They cover the domain, in pure Lua. To load an addon file the way the game does (with `local addonName, ns = ...`), use the test helper:
+Tests live in `spec/` and end with `_spec.lua`. They cover the domain in pure Lua, and the controllers with a fake game API. To load an addon file the way the game does (with `local addonName, ns = ...`), use the test helper:
 
 ```lua
 local Addon = require("spec.support.addon")
@@ -224,30 +224,9 @@ Craft Journey is a small addon, written with care. We value code that is easy to
 - **Boy scout rule**: leave the code a little cleaner than you found it, within the scope of your pull request.
 - **No over-engineering**: build what the issue needs, nothing more. Three similar lines are better than a premature abstraction.
 
-### Ubiquitous language
+### Architecture and ubiquitous language
 
-The code speaks the language of the players (Domain-Driven Design). Use these words, in English, everywhere: code, tests, issues and pull requests.
-
-| Term | Meaning |
-| --- | --- |
-| **Recipe** | What a profession can craft, with its reagents |
-| **Reagent** | An item consumed by a recipe: cloth, bolt, thread… |
-| **Order** | A recipe and a quantity the player wants to craft |
-| **Stock** | The items a character holds, in bags and bank |
-| **Track** | A character follows an order in its tracker window |
-
-### Layered architecture
-
-The addon is split into layers. Dependencies only point inwards, towards the domain.
-
-| Layer | Role | Depends on the WoW API | Tested with |
-| --- | --- | --- | --- |
-| **Domain** | Business rules: orders, recipes, reagent chain, totals | No, pure Lua | Unit tests |
-| **Controllers** | Handle game events and user actions, call the domain, refresh the views (the *C* of MVC) | Yes | In game |
-| **Adapters** | Read the game: bags, bank, professions, saved variables | Yes | In game |
-| **Views** | Frames shown to the player (the *V* of MVC) | Yes | In game |
-
-The domain never calls the WoW API. It receives what it needs from the adapters, which keeps it testable outside the game.
+The layers, the files, the tests and the domain vocabulary are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Read it before your first contribution.
 
 ### SOLID in Lua
 
@@ -303,7 +282,7 @@ WoW shares one global environment between all addons. Every file starts with:
 local addonName, ns = ...
 ```
 
-Most files do not need the addon name: they write `local _, ns = ...` instead (`_` receives a value that is not used, and luacheck reports any other unused variable). Each file then shares its modules through the `ns` namespace table, never through globals.
+Most files do not need the addon name: they write `local _, ns = ...` instead (`_` receives a value that is not used, and luacheck reports any other unused variable). Each file then shares its modules through the `ns` namespace table, never through globals. The only exception is what the game reads from the global environment, such as slash commands (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#globals)).
 
 ## Conventions
 

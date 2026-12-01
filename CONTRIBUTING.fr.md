@@ -150,7 +150,7 @@ Fichiers de configuration : `.busted`, `.luacov`, `.luacheckrc`, `stylua.toml`.
 
 ### Tests
 
-Les tests sont dans `spec/` et se terminent par `_spec.lua`. Ils couvrent le domaine, en Lua pur. Pour charger un fichier de l'addon comme le fait le jeu (avec `local addonName, ns = ...`), utilisez le helper de test :
+Les tests sont dans `spec/` et se terminent par `_spec.lua`. Ils couvrent le domaine en Lua pur, et les contrôleurs avec une fausse API du jeu. Pour charger un fichier de l'addon comme le fait le jeu (avec `local addonName, ns = ...`), utilisez le helper de test :
 
 ```lua
 local Addon = require("spec.support.addon")
@@ -226,30 +226,9 @@ Craft Journey est un petit addon, écrit avec soin. Nous préférons un code fac
 - **Règle du boy-scout** : laissez le code un peu plus propre que vous ne l'avez trouvé, dans le périmètre de votre pull request.
 - **Pas de sur-ingénierie** : construisez ce dont l'issue a besoin, rien de plus. Trois lignes semblables valent mieux qu'une abstraction prématurée.
 
-### Langage ubiquitaire
+### Architecture et langage ubiquitaire
 
-Le code parle la langue des joueurs (Domain-Driven Design). Utilisez ces mots, en anglais, partout : code, tests, issues et pull requests.
-
-| Terme | Sens |
-| --- | --- |
-| **Recipe** | Ce qu'un métier peut fabriquer, avec ses composants |
-| **Reagent** | Un objet consommé par une recette : tissu, rouleau, fil… |
-| **Order** | Une recette et une quantité que le joueur veut fabriquer |
-| **Stock** | Les objets qu'un personnage possède, dans ses sacs et sa banque |
-| **Track** | Un personnage suit une commande dans sa fenêtre de suivi |
-
-### Architecture en couches
-
-L'addon est découpé en couches. Les dépendances pointent uniquement vers l'intérieur, vers le domaine.
-
-| Couche | Rôle | Dépend de l'API WoW | Testée par |
-| --- | --- | --- | --- |
-| **Domaine** | Règles métier : commandes, recettes, chaîne de composants, totaux | Non, Lua pur | Tests unitaires |
-| **Contrôleurs** | Gèrent les évènements du jeu et les actions du joueur, appellent le domaine, rafraîchissent les vues (le *C* de MVC) | Oui | En jeu |
-| **Adaptateurs** | Lisent le jeu : sacs, banque, métiers, variables sauvegardées | Oui | En jeu |
-| **Vues** | Fenêtres affichées au joueur (le *V* de MVC) | Oui | En jeu |
-
-Le domaine n'appelle jamais l'API WoW. Il reçoit ce dont il a besoin des adaptateurs, ce qui le garde testable hors du jeu.
+Les couches, les fichiers, les tests et le vocabulaire du domaine sont décrits dans [docs/ARCHITECTURE.fr.md](docs/ARCHITECTURE.fr.md). Lisez-le avant votre première contribution.
 
 ### SOLID en Lua
 
@@ -305,7 +284,7 @@ WoW partage un seul environnement global entre tous les addons. Chaque fichier c
 local addonName, ns = ...
 ```
 
-La plupart des fichiers n'ont pas besoin du nom de l'addon : ils écrivent `local _, ns = ...` (`_` reçoit une valeur qui ne sert pas, et luacheck signale toute autre variable inutilisée). Chaque fichier partage ensuite ses modules via la table d'espace de noms `ns`, jamais via des variables globales.
+La plupart des fichiers n'ont pas besoin du nom de l'addon : ils écrivent `local _, ns = ...` (`_` reçoit une valeur qui ne sert pas, et luacheck signale toute autre variable inutilisée). Chaque fichier partage ensuite ses modules via la table d'espace de noms `ns`, jamais via des variables globales. Seule exception : ce que le jeu lit dans l'environnement global, comme les commandes `/` (voir [docs/ARCHITECTURE.fr.md](docs/ARCHITECTURE.fr.md#variables-globales)).
 
 ## Conventions
 
