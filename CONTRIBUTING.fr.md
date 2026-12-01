@@ -150,12 +150,12 @@ Fichiers de configuration : `.busted`, `.luacov`, `.luacheckrc`, `stylua.toml`.
 
 ### Tests
 
-Les tests sont dans `spec/` et se terminent par `_spec.lua`. Ils couvrent le domaine, en Lua pur. Pour charger un fichier de l'addon comme le fait le jeu (avec `local addonName, ns = ...`), utilisez le helper de test :
+Les tests sont dans `spec/` et se terminent par `_spec.lua`. Ils couvrent le domaine en Lua pur, et les contrôleurs avec une fausse API du jeu. Pour charger un fichier de l'addon comme le fait le jeu (avec `local addonName, ns = ...`), utilisez le helper de test :
 
 ```lua
 local Addon = require("spec.support.addon")
 
-local ns = Addon.load("Domain/Order.lua")
+local ns = Addon.load("src/Domain/Order.lua")
 ```
 
 ### VS Code
@@ -164,6 +164,7 @@ Ouvrez le dossier du dépôt : VS Code propose les extensions recommandées (`.v
 
 - [Lua](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) (LuaLS) : complétion et erreurs dans l'éditeur.
 - [WoW API](https://marketplace.visualstudio.com/items?itemName=ketho.wow-api) : documentation de l'API du jeu pour LuaLS.
+- [WoW TOC](https://marketplace.visualstudio.com/items?itemName=stanzilla.vscode-wow-toc) : colore le fichier `.toc` (directives, commentaires, fichiers).
 - [StyLua](https://marketplace.visualstudio.com/items?itemName=JohnnyMorganz.stylua) : formate les fichiers Lua à l'enregistrement, avec le StyLua de `lua_modules/`.
 - [Run on Save](https://marketplace.visualstudio.com/items?itemName=emeraldwalk.RunOnSave) : copie l'addon dans le jeu à l'enregistrement (voir *En jeu*).
 
@@ -179,6 +180,8 @@ scripts/sync-to-game.sh "/Applications/World of Warcraft/_forever_/Interface/Add
 ```
 
 Ne liez pas le dépôt par un lien symbolique : il casse les mises à jour du jeu dans Battle.net.
+
+Le script copie la copie de travail dans son propre dossier `CraftJourney-dev`, avec son fichier `.toc` renommé `CraftJourney-dev.toc` (le jeu ne charge qu'un `.toc` qui porte le nom de son dossier) et *(dev)* ajouté à son titre. La version publiée, installée depuis CurseForge ou Wago, garde le dossier `CraftJourney` : les deux restent installées côte à côte, vous pouvez donc reproduire un bug sur la version publiée, puis le corriger sur la copie de travail. **N'activez qu'une des deux à la fois** dans la liste des AddOns du jeu : elles partagent les mêmes commandes et variables globales. Chacune garde ses propres données sauvegardées.
 
 Pour copier à chaque enregistrement, installez l'extension recommandée **Run on Save** et ajoutez ce bloc à vos réglages **utilisateur** (*Preferences: Open User Settings (JSON)*), avec votre propre chemin. L'extension ne lit ses réglages qu'au niveau de la fenêtre : ce bloc ne fonctionne donc pas depuis `.vscode/settings.json` dans un workspace multi-root.
 
@@ -199,7 +202,8 @@ Supprimer un fichier ne déclenche pas la copie : il disparaît du dossier du je
 Sous Windows, faites la même copie avec `robocopy` (adaptez les chemins et reprenez les exclusions du script) :
 
 ```bat
-robocopy "C:\chemin\vers\CraftJourney" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney" /MIR /XD .git .github .vscode lua_modules spec docs scripts /XF *.md LICENSE stylua.toml luacov.*
+robocopy "C:\chemin\vers\CraftJourney" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney-dev" /MIR /XD .git .github .vscode lua_modules spec docs scripts /XF *.md LICENSE stylua.toml luacov.* CraftJourney.toc CraftJourney-dev.toc
+copy "C:\chemin\vers\CraftJourney\CraftJourney.toc" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney-dev\CraftJourney-dev.toc"
 ```
 
 Puis en jeu :
@@ -222,30 +226,9 @@ Craft Journey est un petit addon, écrit avec soin. Nous préférons un code fac
 - **Règle du boy-scout** : laissez le code un peu plus propre que vous ne l'avez trouvé, dans le périmètre de votre pull request.
 - **Pas de sur-ingénierie** : construisez ce dont l'issue a besoin, rien de plus. Trois lignes semblables valent mieux qu'une abstraction prématurée.
 
-### Langage ubiquitaire
+### Architecture et langage ubiquitaire
 
-Le code parle la langue des joueurs (Domain-Driven Design). Utilisez ces mots, en anglais, partout : code, tests, issues et pull requests.
-
-| Terme | Sens |
-| --- | --- |
-| **Recipe** | Ce qu'un métier peut fabriquer, avec ses composants |
-| **Reagent** | Un objet consommé par une recette : tissu, rouleau, fil… |
-| **Order** | Une recette et une quantité que le joueur veut fabriquer |
-| **Stock** | Les objets qu'un personnage possède, dans ses sacs et sa banque |
-| **Track** | Un personnage suit une commande dans sa fenêtre de suivi |
-
-### Architecture en couches
-
-L'addon est découpé en couches. Les dépendances pointent uniquement vers l'intérieur, vers le domaine.
-
-| Couche | Rôle | Dépend de l'API WoW | Testée par |
-| --- | --- | --- | --- |
-| **Domaine** | Règles métier : commandes, recettes, chaîne de composants, totaux | Non, Lua pur | Tests unitaires |
-| **Contrôleurs** | Gèrent les évènements du jeu et les actions du joueur, appellent le domaine, rafraîchissent les vues (le *C* de MVC) | Oui | En jeu |
-| **Adaptateurs** | Lisent le jeu : sacs, banque, métiers, variables sauvegardées | Oui | En jeu |
-| **Vues** | Fenêtres affichées au joueur (le *V* de MVC) | Oui | En jeu |
-
-Le domaine n'appelle jamais l'API WoW. Il reçoit ce dont il a besoin des adaptateurs, ce qui le garde testable hors du jeu.
+Les couches, les fichiers, les tests et le vocabulaire du domaine sont décrits dans [docs/ARCHITECTURE.fr.md](docs/ARCHITECTURE.fr.md). Lisez-le avant votre première contribution.
 
 ### SOLID en Lua
 
@@ -260,7 +243,7 @@ Lua n'a ni classes ni interfaces, mais les principes s'appliquent quand même :
 Exemple : le domaine reçoit le stock par son constructeur, les tests peuvent donc injecter un faux.
 
 ```lua
--- Domain/Order.lua (pure Lua)
+-- src/Domain/Order.lua (pure Lua)
 local _, ns = ...
 
 local Order = {}
@@ -301,7 +284,7 @@ WoW partage un seul environnement global entre tous les addons. Chaque fichier c
 local addonName, ns = ...
 ```
 
-et partage ses modules via la table d'espace de noms `ns`, jamais via des variables globales.
+La plupart des fichiers n'ont pas besoin du nom de l'addon : ils écrivent `local _, ns = ...` (`_` reçoit une valeur qui ne sert pas, et luacheck signale toute autre variable inutilisée). Chaque fichier partage ensuite ses modules via la table d'espace de noms `ns`, jamais via des variables globales. Seule exception : ce que le jeu lit dans l'environnement global, comme les commandes `/` (voir [docs/ARCHITECTURE.fr.md](docs/ARCHITECTURE.fr.md#variables-globales)).
 
 ## Conventions
 

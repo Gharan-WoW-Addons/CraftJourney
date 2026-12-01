@@ -148,12 +148,12 @@ Configuration files: `.busted`, `.luacov`, `.luacheckrc`, `stylua.toml`.
 
 ### Tests
 
-Tests live in `spec/` and end with `_spec.lua`. They cover the domain, in pure Lua. To load an addon file the way the game does (with `local addonName, ns = ...`), use the test helper:
+Tests live in `spec/` and end with `_spec.lua`. They cover the domain in pure Lua, and the controllers with a fake game API. To load an addon file the way the game does (with `local addonName, ns = ...`), use the test helper:
 
 ```lua
 local Addon = require("spec.support.addon")
 
-local ns = Addon.load("Domain/Order.lua")
+local ns = Addon.load("src/Domain/Order.lua")
 ```
 
 ### VS Code
@@ -162,6 +162,7 @@ Open the repository folder: VS Code suggests the recommended extensions (`.vscod
 
 - [Lua](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) (LuaLS): completion and errors in the editor.
 - [WoW API](https://marketplace.visualstudio.com/items?itemName=ketho.wow-api): documentation of the game API for LuaLS.
+- [WoW TOC](https://marketplace.visualstudio.com/items?itemName=stanzilla.vscode-wow-toc): colors the `.toc` file (directives, comments, files).
 - [StyLua](https://marketplace.visualstudio.com/items?itemName=JohnnyMorganz.stylua): formats Lua files on save, with the StyLua of `lua_modules/`.
 - [Run on Save](https://marketplace.visualstudio.com/items?itemName=emeraldwalk.RunOnSave): copies the addon into the game on save (see *In game*).
 
@@ -177,6 +178,8 @@ scripts/sync-to-game.sh "/Applications/World of Warcraft/_forever_/Interface/Add
 ```
 
 Do not link the repository with a symbolic link: it breaks the game updates in Battle.net.
+
+The script copies the working copy into its own `CraftJourney-dev` folder, with its `.toc` file renamed `CraftJourney-dev.toc` (the game only loads a `.toc` file named after its folder) and *(dev)* added to its title. The released version, installed from CurseForge or Wago, keeps the `CraftJourney` folder: both stay installed side by side, so you can reproduce a bug on the released version, then fix it on the working copy. **Enable only one of them at a time** in the AddOns list of the game: they share the same commands and global variables. Each one keeps its own saved variables.
 
 To copy on every save, install the recommended **Run on Save** extension and add this block to your **user** settings (*Preferences: Open User Settings (JSON)*), with your own path. The extension reads its settings at the window level only, so this block does not work from `.vscode/settings.json` in a multi-root workspace.
 
@@ -197,7 +200,8 @@ Deleting a file does not trigger the copy: it is removed from the game folder at
 On Windows, run the same copy with `robocopy` (adapt the paths and add the exclusions of the script):
 
 ```bat
-robocopy "C:\path\to\CraftJourney" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney" /MIR /XD .git .github .vscode lua_modules spec docs scripts /XF *.md LICENSE stylua.toml luacov.*
+robocopy "C:\path\to\CraftJourney" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney-dev" /MIR /XD .git .github .vscode lua_modules spec docs scripts /XF *.md LICENSE stylua.toml luacov.* CraftJourney.toc CraftJourney-dev.toc
+copy "C:\path\to\CraftJourney\CraftJourney.toc" "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\CraftJourney-dev\CraftJourney-dev.toc"
 ```
 
 Then in game:
@@ -220,30 +224,9 @@ Craft Journey is a small addon, written with care. We value code that is easy to
 - **Boy scout rule**: leave the code a little cleaner than you found it, within the scope of your pull request.
 - **No over-engineering**: build what the issue needs, nothing more. Three similar lines are better than a premature abstraction.
 
-### Ubiquitous language
+### Architecture and ubiquitous language
 
-The code speaks the language of the players (Domain-Driven Design). Use these words, in English, everywhere: code, tests, issues and pull requests.
-
-| Term | Meaning |
-| --- | --- |
-| **Recipe** | What a profession can craft, with its reagents |
-| **Reagent** | An item consumed by a recipe: cloth, bolt, thread… |
-| **Order** | A recipe and a quantity the player wants to craft |
-| **Stock** | The items a character holds, in bags and bank |
-| **Track** | A character follows an order in its tracker window |
-
-### Layered architecture
-
-The addon is split into layers. Dependencies only point inwards, towards the domain.
-
-| Layer | Role | Depends on the WoW API | Tested with |
-| --- | --- | --- | --- |
-| **Domain** | Business rules: orders, recipes, reagent chain, totals | No, pure Lua | Unit tests |
-| **Controllers** | Handle game events and user actions, call the domain, refresh the views (the *C* of MVC) | Yes | In game |
-| **Adapters** | Read the game: bags, bank, professions, saved variables | Yes | In game |
-| **Views** | Frames shown to the player (the *V* of MVC) | Yes | In game |
-
-The domain never calls the WoW API. It receives what it needs from the adapters, which keeps it testable outside the game.
+The layers, the files, the tests and the domain vocabulary are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Read it before your first contribution.
 
 ### SOLID in Lua
 
@@ -258,7 +241,7 @@ Lua has no classes or interfaces, but the principles still apply:
 Example: the domain receives the stock through a constructor, so tests can inject a fake.
 
 ```lua
--- Domain/Order.lua (pure Lua)
+-- src/Domain/Order.lua (pure Lua)
 local _, ns = ...
 
 local Order = {}
@@ -299,7 +282,7 @@ WoW shares one global environment between all addons. Every file starts with:
 local addonName, ns = ...
 ```
 
-and shares its modules through the `ns` namespace table, never through globals.
+Most files do not need the addon name: they write `local _, ns = ...` instead (`_` receives a value that is not used, and luacheck reports any other unused variable). Each file then shares its modules through the `ns` namespace table, never through globals. The only exception is what the game reads from the global environment, such as slash commands (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#globals)).
 
 ## Conventions
 
