@@ -38,7 +38,7 @@ describe("Controller", function()
 
   it("should greet the player in French at login", function()
     Addon.load("src/Locales/enUS.lua", "src/Locales/frFR.lua", "src/Domain/Message.lua", "src/Controller.lua")
-    local expectedMessage = "Craft Journey 0.1.0 chargé."
+    local expectedMessage = "|cffff8000Craft Journey|r : version |cff00ccff0.1.0|r chargée."
 
     handler(nil, "PLAYER_LOGIN")
     local actualMessage = printed
@@ -51,7 +51,7 @@ describe("Controller", function()
       return "deDE"
     end
     Addon.load("src/Locales/enUS.lua", "src/Locales/frFR.lua", "src/Domain/Message.lua", "src/Controller.lua")
-    local expectedMessage = "Craft Journey 0.1.0 loaded."
+    local expectedMessage = "|cffff8000Craft Journey|r: version |cff00ccff0.1.0|r loaded."
 
     handler(nil, "PLAYER_LOGIN")
     local actualMessage = printed

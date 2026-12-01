@@ -1,7 +1,8 @@
 local _, ns = ...
 
 local L = {
-  WELCOME_MESSAGE = "Craft Journey %s chargé.",
+  CHAT_PREFIX = "%s : %s",
+  WELCOME_MESSAGE = "version %s chargée.",
 }
 
 ns.Locales = ns.Locales or {}
