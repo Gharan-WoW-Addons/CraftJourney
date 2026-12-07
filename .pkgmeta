@@ -1,0 +1,21 @@
+# BigWigs Packager configuration: https://github.com/BigWigsMods/packager/wiki/Preparing-the-PackageMeta-File
+# The released zip only holds what the game loads, plus README and LICENSE.
+# Left out without being listed: dotfiles and dot folders (.github, .busted...)
+# and the files ignored by git (lua_modules/, coverage reports...).
+package-as: CraftJourney
+
+# Written by scripts/release-notes.sh in the release workflow (not versioned):
+# one line per feature or fix since the previous release.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - docs
+  - scripts
+  - spec
+  - stylua.toml
+  - CONTRIBUTING.md
+  - CONTRIBUTING.fr.md
+  - SECURITY.md
+  - SECURITY.fr.md

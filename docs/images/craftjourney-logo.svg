@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#3a2a1a"/>
+      <stop offset="1" stop-color="#140d08"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="1" stop-color="#c8892b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="28" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <!-- journey path -->
+  <path d="M70 440 C 150 420, 120 340, 210 330 S 330 360, 330 300" fill="none"
+        stroke="#e8d5a8" stroke-width="12" stroke-linecap="round" stroke-dasharray="4 26"/>
+  <circle cx="70" cy="440" r="14" fill="#e8d5a8"/>
+  <!-- anvil -->
+  <g fill="url(#gold)">
+    <path d="M70 160 C 110 160, 140 158, 160 150 H385 V185 H345 C 330 205, 310 215, 300 220 V250 H230 V220 C 215 215, 195 205, 180 190 C 140 185, 100 175, 70 160 Z"/>
+    <rect x="240" y="250" width="50" height="30"/>
+    <path d="M205 280 H325 L 345 300 H185 Z"/>
+  </g>
+  <!-- hammer -->
+  <g transform="rotate(-35 330 110)" fill="#e8d5a8">
+    <rect x="322" y="70" width="14" height="110" rx="5"/>
+    <rect x="290" y="52" width="80" height="34" rx="6" fill="url(#gold)"/>
+  </g>
+  <!-- sparks -->
+  <g fill="#ffd98a">
+    <circle cx="250" cy="140" r="6"/><circle cx="222" cy="120" r="4"/><circle cx="272" cy="112" r="4"/>
+  </g>
+</svg>
