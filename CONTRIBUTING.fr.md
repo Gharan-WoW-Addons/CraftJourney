@@ -32,6 +32,8 @@ Le statut change automatiquement. **Attendez le label `accepted` avant de coder*
 
 Chaque issue reçoit une priorité et un effort pendant l'affinage. Ils indiquent quand elle sera réalisée.
 
+**Pas de patch avant la v1.0.0.** Les versions alpha et beta servent aux tests : qui en installe une accepte ses bugs et attend la version suivante. Jusqu'à la v1.0.0, un bug n'est jamais Urgent ni High : il va dans un milestone (Medium ou Low), et aucun hotfix n'interrompt le travail en cours. La grille complète ci-dessous s'applique à partir de la v1.0.0.
+
 | Priorité | Bug | Feature / Task |
 | --- | --- | --- |
 | Urgent | Casse une version publiée ou faille de sécurité : pris tout de suite, sans affinage, hotfix depuis `main` | Non utilisée |
@@ -52,7 +54,7 @@ L'effort est relatif à la complexité, pas un nombre d'heures :
 Le dépôt suit un gitflow allégé :
 
 - `develop` est la branche par défaut : elle rassemble la prochaine version.
-- `main` contient les versions publiées, un tag `vX.Y.Z` par version.
+- `main` contient les versions publiées, un tag par version (voir [Publier une version](#publier-une-version)).
 
 Pour contribuer :
 
@@ -89,12 +91,42 @@ Chaque pull request vers `develop` ou `main` lance ces vérifications. Elles son
 | `test` | Tests busted, avec le résumé de couverture dans le résumé du job |
 | `pr-title` | Le titre suit Conventional Commits (voir plus haut) |
 | `Analyze (actions)` | Analyse de sécurité CodeQL des workflows GitHub Actions |
+| `release-version` | Pull requests vers `main` seulement : voir [Publier une version](#publier-une-version) |
 
 Lancez `luacheck .`, `stylua --check .` et `busted` en local avant de pousser : la CI installe les mêmes outils, aux mêmes versions (figées dans `.github/workflows/ci.yml` : une version change aux deux endroits).
 
 La branche doit aussi être **à jour** avec sa branche cible : ce que la CI a testé est exactement ce qui est fusionné. Si `develop` a avancé depuis l'ouverture de votre pull request, cliquez sur **Update branch** dans la pull request (ou fusionnez `develop` dans votre branche et poussez).
 
 Après une fusion dans `develop`, seul CodeQL tourne à nouveau, pour garder l'onglet *Security* à jour. Dependabot ouvre des pull requests pour mettre à jour les GitHub Actions des workflows.
+
+## Publier une version
+
+Les mainteneurs publient une version en fusionnant `develop` dans `main`. Rien d'autre ne se fait à la main : ni tag, ni numéro de version dans un fichier, ni envoi.
+
+1. Toutes les issues du milestone `vX.Y.Z` sont fermées (fusionnées dans `develop`).
+2. Ouvrez une pull request de `develop` vers `main`, titrée `Release vX.Y.Z`.
+3. La vérification `release-version` calcule la version avec [svu](https://github.com/caarlos0/svu) à partir des titres de commits depuis la dernière version, et passe au rouge si :
+   - le titre ne donne pas cette version (`feat` donne la mineure suivante, `fix` le patch suivant, les autres types aucune version) ;
+   - le milestone `vX.Y.Z` n'existe pas ou contient encore des issues ouvertes ;
+   - la version est déjà publiée.
+4. Fusionnez la pull request en **merge commit** (seule méthode autorisée sur `main`).
+5. Le workflow `Release` tague alors la version, écrit la release note, et [BigWigs Packager](https://github.com/BigWigsMods/packager) construit le zip, crée la GitHub Release et envoie la version sur CurseForge et Wago. Enfin, le milestone est fermé.
+
+**Canaux** : le suffixe du tag fixe le canal de CurseForge et Wago.
+
+| Versions | Canal | Tag |
+| --- | --- | --- |
+| v0.1.0 à v0.4.0 | Alpha : les fondations | `vX.Y.Z-alpha` |
+| v0.5.0 à v0.12.0 | Beta : les features pilotées par les commandes `/cj` | `vX.Y.Z-beta` |
+| v1.0.0 et plus | Release : l'interface en jeu | `vX.Y.Z` |
+
+Tant que la version est en 0.x, un changement cassant (`feat!`) donne quand même une mineure (`svu next --v0`).
+
+**Release note** : une ligne par commit `feat` et `fix` depuis la version précédente, écrite par `scripts/release-notes.sh`. Elle est publiée avec la GitHub Release, sur CurseForge et Wago, et dans le zip sous le nom `CHANGELOG.md`. Le dépôt ne garde aucun fichier de changelog : l'historique, c'est la page [Releases](https://github.com/Gharan-WoW-Addons/CraftJourney/releases). Les titres de commits sont ce que lisent les joueurs : écrivez-les pour eux.
+
+**Version en jeu** : le fichier `.toc` contient `## Version: @project-version@`, remplacé par le tag dans le zip publié. Une copie de travail affiche `dev` à la place.
+
+**Mise en place** (déjà faite, pour mémoire) : le fichier `.toc` contient les ID des projets (`X-Curse-Project-ID`, `X-Wago-ID`), et les secrets du dépôt `CF_API_TOKEN` et `WAGO_API_TOKEN` contiennent les tokens d'envoi de CurseForge et Wago. svu est figé dans `release-check.yml` et `release.yml`, avec sa somme de contrôle : mettez les deux à jour ensemble.
 
 ## Outils de développement
 

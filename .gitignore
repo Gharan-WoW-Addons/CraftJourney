@@ -14,8 +14,10 @@ lua_modules/
 luacov.stats.out
 luacov.report.out
 
-# BigWigs Packager build output
+# BigWigs Packager build output, and the release note written for it
+# by scripts/release-notes.sh (the history lives in the GitHub Releases)
 .release/
+CHANGELOG.md
 
 # Logs
 *.log

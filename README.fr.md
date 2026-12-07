@@ -2,12 +2,15 @@
 
 [![CI](https://github.com/Gharan-WoW-Addons/CraftJourney/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Gharan-WoW-Addons/CraftJourney/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Gharan-WoW-Addons/CraftJourney?include_prereleases&sort=semver)](https://github.com/Gharan-WoW-Addons/CraftJourney/releases)
+[![CurseForge](https://img.shields.io/curseforge/dt/1858807?label=CurseForge&logo=curseforge)](https://www.curseforge.com/wow/addons/craft-journey)
+[![Wago](https://img.shields.io/badge/Wago-Craft%20Journey-c1272d)](https://addons.wago.io/addons/craft-journey)
 
 *[English version](README.md)*
 
 Un addon **World of Warcraft: Forever** qui suit vos commandes d'artisanat sur tous vos personnages.
 
-> 🚧 **En cours de développement** — pas encore publié.
+> 🚧 **Alpha** — en cours de développement : les versions alpha posent les fondations, rien n'est encore utilisable en jeu.
 
 ## Ce qu'il fait
 
@@ -26,7 +29,15 @@ Choisissez une recette, indiquez le nombre d'exemplaires, et Craft Journey affic
 
 ## Installation
 
-Pas encore publié. L'addon sera disponible sur CurseForge, Wago et WoWInterface.
+Installez-le depuis [CurseForge](https://www.curseforge.com/wow/addons/craft-journey) ou [Wago](https://addons.wago.io/addons/craft-journey) avec leur application, ou téléchargez le zip d'une version dans les [Releases](https://github.com/Gharan-WoW-Addons/CraftJourney/releases) et décompressez-le dans `_forever_/Interface/AddOns/`.
+
+| Versions | Canal | À quoi s'attendre |
+| --- | --- | --- |
+| 0.1 à 0.4 | Alpha | Les fondations, rien d'utilisable en jeu pour l'instant |
+| 0.5 à 0.12 | Beta | Le moteur de suivi, avec les commandes `/cj` : utilisable, avec des imperfections |
+| 1.0 et plus | Release | L'interface en jeu, à commencer par un bouton « Suivre » |
+
+En alpha et en beta, un bug est corrigé dans la version suivante, pas par un patch entre deux versions.
 
 ## Contribuer
 

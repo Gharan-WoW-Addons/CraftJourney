@@ -30,6 +30,8 @@ The status changes automatically. **Wait for the `accepted` label before you sta
 
 Each issue gets a priority and an effort during refinement. They tell you when it will be worked on.
 
+**No patch before v1.0.0.** Alpha and beta versions are for testing: whoever installs one accepts its bugs and waits for the next version. Until v1.0.0, a bug is never Urgent nor High: it goes into a milestone (Medium or Low), and no hotfix interrupts the work in progress. The full grid below applies from v1.0.0.
+
 | Priority | Bug | Feature / Task |
 | --- | --- | --- |
 | Urgent | Breaks a released version or is a security flaw: taken at once, without refinement, hotfix from `main` | Not used |
@@ -50,7 +52,7 @@ The effort is relative to the complexity, not a number of hours:
 The repository follows a light gitflow:
 
 - `develop` is the default branch: it gathers the next version.
-- `main` holds the released versions, one tag `vX.Y.Z` per release.
+- `main` holds the released versions, one tag per release (see [Releases](#releases)).
 
 To contribute:
 
@@ -87,12 +89,42 @@ Every pull request to `develop` or `main` runs these checks. They are all **requ
 | `test` | busted tests, with the coverage summary in the job summary |
 | `pr-title` | The title follows Conventional Commits (see above) |
 | `Analyze (actions)` | CodeQL security analysis of the GitHub Actions workflows |
+| `release-version` | Pull requests to `main` only: see [Releases](#releases) |
 
 Run `luacheck .`, `stylua --check .` and `busted` locally before you push: the CI installs the same tools, at the same versions (pinned in `.github/workflows/ci.yml`: a version changes in both places).
 
 The branch must also be **up to date** with its base branch: what the CI tested is exactly what gets merged. If `develop` moved on since you opened your pull request, click **Update branch** on the pull request (or merge `develop` into your branch and push).
 
 After a merge into `develop`, only CodeQL runs again, to keep the *Security* tab up to date. Dependabot opens pull requests to update the GitHub Actions used by the workflows.
+
+## Releases
+
+Maintainers release a version by merging `develop` into `main`. Nothing else is done by hand: no tag, no version number in a file, no upload.
+
+1. Every issue of the milestone `vX.Y.Z` is closed (merged into `develop`).
+2. Open a pull request from `develop` to `main`, titled `Release vX.Y.Z`.
+3. The `release-version` check computes the version with [svu](https://github.com/caarlos0/svu) from the commit titles since the last release, and turns red if:
+   - the title does not give that version (`feat` makes the next minor version, `fix` the next patch version, other types no version);
+   - the milestone `vX.Y.Z` does not exist or still has open issues;
+   - the version is already released.
+4. Merge the pull request with a **merge commit** (the only method allowed on `main`).
+5. The `Release` workflow then tags the version, writes the release note, and [BigWigs Packager](https://github.com/BigWigsMods/packager) builds the zip, creates the GitHub Release and uploads the version to CurseForge and Wago. Last, the milestone is closed.
+
+**Channels**: the tag suffix sets the channel of CurseForge and Wago.
+
+| Versions | Channel | Tag |
+| --- | --- | --- |
+| v0.1.0 to v0.4.0 | Alpha: foundations | `vX.Y.Z-alpha` |
+| v0.5.0 to v0.12.0 | Beta: features driven by `/cj` commands | `vX.Y.Z-beta` |
+| v1.0.0 and later | Release: in-game interface | `vX.Y.Z` |
+
+While the version is 0.x, a breaking change (`feat!`) still makes a minor version (`svu next --v0`).
+
+**Release note**: one line per `feat` and `fix` commit since the previous release, written by `scripts/release-notes.sh`. It is published with the GitHub Release, on CurseForge and Wago, and as `CHANGELOG.md` in the zip. The repository keeps no changelog file: the history is the [Releases](https://github.com/Gharan-WoW-Addons/CraftJourney/releases) page. Commit titles are what players read, so write them for players.
+
+**Version in game**: the `.toc` file holds `## Version: @project-version@`, replaced by the tag in the released zip. A working copy shows `dev` instead.
+
+**Setup** (already done, for reference): the `.toc` file holds the project IDs (`X-Curse-Project-ID`, `X-Wago-ID`), and the repository secrets `CF_API_TOKEN` and `WAGO_API_TOKEN` hold the upload tokens of CurseForge and Wago. svu is pinned in `release-check.yml` and `release.yml`, with its checksum: update both together.
 
 ## Development tools
 
