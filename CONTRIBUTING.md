@@ -108,7 +108,9 @@ Maintainers release a version by merging `develop` into `main`. Nothing else is 
    - the milestone `vX.Y.Z` does not exist or still has open issues;
    - the version is already released.
 4. Merge the pull request with a **merge commit** (the only method allowed on `main`).
-5. The `Release` workflow then tags the version, writes the release note, and [BigWigs Packager](https://github.com/BigWigsMods/packager) builds the zip, creates the GitHub Release and uploads the version to CurseForge and Wago. Last, the milestone is closed.
+5. The `Release` workflow then tags the version and starts a second run on that tag: it writes the release note, [BigWigs Packager](https://github.com/BigWigsMods/packager) builds the zip, creates the GitHub Release and uploads the version to CurseForge and Wago. Last, the milestone is closed.
+
+If the publication fails, fix the cause, then run it again on the tag: *Actions* > *Release* > *Run workflow*, with *Use workflow from* set to the tag (for example `v0.2.0-alpha`).
 
 **Channels**: the tag suffix sets the channel of CurseForge and Wago.
 
