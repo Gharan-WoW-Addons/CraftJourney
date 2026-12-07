@@ -38,4 +38,44 @@ describe("Message", function()
 
     assert.are.equal(ExpectedMessage, ActualMessage)
   end)
+
+  it("should display dev when the version is not replaced in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Domain/Message.lua")
+    local version = "@project-version@"
+
+    local ExpectedMessage = "|cffff8000Craft Journey|r: version |cff00ccffdev|r loaded."
+    local ActualMessage = ns.Message.welcome(ns.Locales.enUS, version)
+
+    assert.are.equal(ExpectedMessage, ActualMessage)
+  end)
+
+  it("should display dev when the version is not replaced in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Domain/Message.lua")
+    local version = "@project-version@"
+
+    local ExpectedMessage = "|cffff8000Craft Journey|r : version |cff00ccffdev|r chargée."
+    local ActualMessage = ns.Message.welcome(ns.Locales.frFR, version)
+
+    assert.are.equal(ExpectedMessage, ActualMessage)
+  end)
+
+  it("should display version without 'v' in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Domain/Message.lua")
+    local version = "v2.3.5"
+
+    local ExpectedMessage = "|cffff8000Craft Journey|r: version |cff00ccff2.3.5|r loaded."
+    local ActualMessage = ns.Message.welcome(ns.Locales.enUS, version)
+
+    assert.are.equal(ExpectedMessage, ActualMessage)
+  end)
+
+  it("should display version without 'v' in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Domain/Message.lua")
+    local version = "v2.3.5"
+
+    local ExpectedMessage = "|cffff8000Craft Journey|r : version |cff00ccff2.3.5|r chargée."
+    local ActualMessage = ns.Message.welcome(ns.Locales.frFR, version)
+
+    assert.are.equal(ExpectedMessage, ActualMessage)
+  end)
 end)
