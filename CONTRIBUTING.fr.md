@@ -110,7 +110,9 @@ Les mainteneurs publient une version en fusionnant `develop` dans `main`. Rien d
    - le milestone `vX.Y.Z` n'existe pas ou contient encore des issues ouvertes ;
    - la version est déjà publiée.
 4. Fusionnez la pull request en **merge commit** (seule méthode autorisée sur `main`).
-5. Le workflow `Release` tague alors la version, écrit la release note, et [BigWigs Packager](https://github.com/BigWigsMods/packager) construit le zip, crée la GitHub Release et envoie la version sur CurseForge et Wago. Enfin, le milestone est fermé.
+5. Le workflow `Release` tague alors la version et lance un second passage sur ce tag : il écrit la release note, [BigWigs Packager](https://github.com/BigWigsMods/packager) construit le zip, crée la GitHub Release et envoie la version sur CurseForge et Wago. Enfin, le milestone est fermé.
+
+Si la publication échoue, corrigez la cause, puis relancez-la sur le tag : *Actions* > *Release* > *Run workflow*, avec *Use workflow from* réglé sur le tag (par exemple `v0.2.0-alpha`).
 
 **Canaux** : le suffixe du tag fixe le canal de CurseForge et Wago.
 

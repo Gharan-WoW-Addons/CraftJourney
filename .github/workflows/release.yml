@@ -1,7 +1,17 @@
-# Publishes a version when a release pull request is merged into main:
-# tag with the channel suffix, then BigWigs Packager builds the zip, creates the
-# GitHub Release (release note from the commits) and uploads it to CurseForge
-# and Wago, then the milestone of the version is closed.
+# Publishes a version, in two runs:
+# 1. Merge of a release pull request into main (push): tag the version with its
+#    channel suffix, then start run 2 on that tag.
+# 2. Run on the tag (workflow_dispatch): write the release note, BigWigs Packager
+#    builds the zip, creates the GitHub Release and uploads it to CurseForge and
+#    Wago, then the milestone of the version is closed.
+#
+# Why two runs: on a push to a branch whose HEAD is already tagged, the packager
+# stops ("Found future tag ... not packaging") and waits for the run of the tag
+# push. A tag created with the GITHUB_TOKEN starts no workflow, except through
+# workflow_dispatch (#46).
+#
+# Run 2 can be started by hand on a release tag to retry a failed publication:
+# Actions > Release > Run workflow, "Use workflow from" the tag.
 # The release check already validated the version on the pull request.
 # Nothing is pushed to a branch. See CONTRIBUTING.md (Releases).
 
@@ -10,12 +20,13 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions: {}
 
 # Releases one after the other, never cancelled halfway.
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 # Same svu as release-check.yml: update both together.
@@ -24,11 +35,12 @@ env:
   SVU_SHA256: "f113776c1c4c2a2a3c6e27991efaa8071aafc1ec5644fa77ff809ec69aacd5da"
 
 jobs:
-  release:
+  tag:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # create the tag and the GitHub Release
-      issues: write # close the milestone
+      contents: write # create the tag
+      actions: write # start the publication on the tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,8 +61,7 @@ jobs:
         id: version
         run: scripts/release-version.sh | tee -a "$GITHUB_OUTPUT"
 
-      # Through the API: the checkout keeps no credentials. The local tag lets
-      # the packager see that HEAD is the release.
+      # Through the API: the checkout keeps no credentials.
       - name: Tag the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,12 +73,47 @@ jobs:
             exit 1
           fi
           gh api "repos/$REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
-          git tag "$TAG" "$GITHUB_SHA"
+
+      - name: Start the publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh workflow run release.yml --repo "$REPO" --ref "$TAG"
+          echo "Publication of $TAG started: see the Release run on $TAG." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub Release
+      issues: write # close the milestone
+    steps:
+      - name: Check the tag
+        id: version
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$REF" != refs/tags/* || ! "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+)(-alpha|-beta)?$ ]]; then
+            echo "::error::Run the publication on a release tag (vX.Y.Z, vX.Y.Z-alpha or vX.Y.Z-beta), not on $REF."
+            exit 1
+          fi
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      # Full history and tags: the release note and the packager read the
+      # commits since the previous tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
 
       # Read by the packager (manual-changelog in .pkgmeta).
       - name: Write the release note
         env:
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ github.ref_name }}
         run: |
           scripts/release-notes.sh "$TAG" > CHANGELOG.md
           cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
@@ -80,6 +126,19 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
           GH_API_TOKEN: ${{ github.token }}
+
+      # The packager exits with success when it skips the packaging: check
+      # that the GitHub Release really exists.
+      - name: Check the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" --repo "$REPO" > /dev/null; then
+            echo "::error::No GitHub Release for $TAG: the packager published nothing, read its log."
+            exit 1
+          fi
 
       - name: Close the milestone
         env:
