@@ -1,0 +1,97 @@
+# Publishes a version when a release pull request is merged into main:
+# tag with the channel suffix, then BigWigs Packager builds the zip, creates the
+# GitHub Release (release note from the commits) and uploads it to CurseForge
+# and Wago, then the milestone of the version is closed.
+# The release check already validated the version on the pull request.
+# Nothing is pushed to a branch. See CONTRIBUTING.md (Releases).
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Releases one after the other, never cancelled halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Same svu as release-check.yml: update both together.
+env:
+  SVU_VERSION: "3.4.4"
+  SVU_SHA256: "f113776c1c4c2a2a3c6e27991efaa8071aafc1ec5644fa77ff809ec69aacd5da"
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the tag and the GitHub Release
+      issues: write # close the milestone
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Install svu
+        run: |
+          curl -fsSL -o /tmp/svu.tar.gz \
+            "https://github.com/caarlos0/svu/releases/download/v$SVU_VERSION/svu_${SVU_VERSION}_linux_amd64.tar.gz"
+          echo "$SVU_SHA256  /tmp/svu.tar.gz" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf /tmp/svu.tar.gz -C "$RUNNER_TEMP/bin" svu
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Compute the version
+        id: version
+        run: scripts/release-version.sh | tee -a "$GITHUB_OUTPUT"
+
+      # Through the API: the checkout keeps no credentials. The local tag lets
+      # the packager see that HEAD is the release.
+      - name: Tag the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if [[ -n "$(git tag --list "$TAG")" ]]; then
+            echo "::error::$TAG already exists: nothing to release."
+            exit 1
+          fi
+          gh api "repos/$REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
+          git tag "$TAG" "$GITHUB_SHA"
+
+      # Read by the packager (manual-changelog in .pkgmeta).
+      - name: Write the release note
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          scripts/release-notes.sh "$TAG" > CHANGELOG.md
+          cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Reads the project IDs in the .toc file (X-Curse-Project-ID, X-Wago-ID),
+      # the channel in the tag name, and the game version in "## Interface".
+      - name: Package and publish
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+          GH_API_TOKEN: ${{ github.token }}
+
+      - name: Close the milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          number="$(gh api "repos/$REPO/milestones?state=open&per_page=100" \
+            --jq ".[] | select(.title == \"$VERSION\") | .number")"
+          if [[ -z "$number" ]]; then
+            echo "::warning::No open milestone $VERSION to close."
+            exit 0
+          fi
+          gh api --method PATCH "repos/$REPO/milestones/$number" -f state=closed > /dev/null
+          echo "Milestone $VERSION closed."

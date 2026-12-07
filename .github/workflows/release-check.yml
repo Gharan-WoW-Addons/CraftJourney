@@ -1,0 +1,94 @@
+# Checks a release pull request (develop -> main) before it is merged: the
+# version in its title must be the one svu computes from the commits, its
+# milestone must be complete, and it must not be released yet.
+# Required check (ruleset of main). See CONTRIBUTING.md (Releases).
+
+name: Release check
+
+on:
+  pull_request:
+    branches: [main]
+    # "edited": fixing the title runs the check again.
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: read # read the milestone
+
+concurrency:
+  group: release-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# svu: binary of the GitHub release, checked against its published checksum.
+# Update both together (no update tool follows a downloaded binary).
+env:
+  SVU_VERSION: "3.4.4"
+  SVU_SHA256: "f113776c1c4c2a2a3c6e27991efaa8071aafc1ec5644fa77ff809ec69aacd5da"
+
+jobs:
+  release-version:
+    runs-on: ubuntu-24.04
+    steps:
+      # Full history and tags: svu reads the commits since the last release.
+      # The pull request ref is the test merge with main, so the tags of main
+      # are reachable.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Install svu
+        run: |
+          curl -fsSL -o /tmp/svu.tar.gz \
+            "https://github.com/caarlos0/svu/releases/download/v$SVU_VERSION/svu_${SVU_VERSION}_linux_amd64.tar.gz"
+          echo "$SVU_SHA256  /tmp/svu.tar.gz" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf /tmp/svu.tar.gz -C "$RUNNER_TEMP/bin" svu
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Check the version
+        env:
+          # Passed through the environment, never inlined in the script:
+          # a title is user input (script injection).
+          TITLE: ${{ github.event.pull_request.title }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          release='^Release (v[0-9]+\.[0-9]+\.[0-9]+)$'
+          if [[ ! "$TITLE" =~ $release ]]; then
+            echo "::error::A pull request to main is a release: title it \"Release vX.Y.Z\" (got \"$TITLE\")."
+            exit 1
+          fi
+          wanted="${BASH_REMATCH[1]}"
+
+          eval "$(scripts/release-version.sh)"
+          echo "Title: $wanted, computed by svu: $version, tag: $tag"
+
+          # Released already, with or without a channel suffix.
+          if [[ -n "$(git tag --list "$wanted" "$wanted-*")" ]]; then
+            echo "::error::$wanted is already released (tag $(git tag --list "$wanted" "$wanted-*" | head -n 1))."
+            echo "Is there a feat or fix commit since the last release? docs, ci, build... do not make a version."
+            exit 1
+          fi
+
+          if [[ "$wanted" != "$version" ]]; then
+            echo "::error::The commits since the last release make $version, not $wanted."
+            echo "feat -> next minor version, fix -> next patch version (see CONTRIBUTING.md)."
+            echo "Rename the pull request \"Release $version\", or check the milestone."
+            exit 1
+          fi
+
+          # The milestone named after the version holds everything it ships.
+          open_issues="$(gh api "repos/$REPO/milestones?state=all&per_page=100" \
+            --jq ".[] | select(.title == \"$wanted\") | .open_issues")"
+          if [[ -z "$open_issues" ]]; then
+            echo "::error::No milestone $wanted: each release has its own milestone."
+            exit 1
+          fi
+          if ((open_issues > 0)); then
+            echo "::error::Milestone $wanted still has $open_issues open issue(s): finish or move them first."
+            exit 1
+          fi
+
+          echo "OK: $wanted will be released as $tag."

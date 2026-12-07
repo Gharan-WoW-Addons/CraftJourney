@@ -6,7 +6,9 @@
 ## Notes: Follow your crafting orders and the reagents they need.
 ## Notes-frFR: Suivez vos commandes d'artisanat et les composants nécessaires.
 ## Author: GharanDev
-## Version: 0.1.0-SNAPSHOT
+## Version: @project-version@
+## X-Curse-Project-ID: 1858807
+## X-Wago-ID: 56nbva69
 
 src\Locales\enUS.lua
 src\Locales\frFR.lua
