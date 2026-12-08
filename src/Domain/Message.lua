@@ -9,7 +9,7 @@ local function prefix(L, text)
 end
 
 local function displayedVersion(version)
-  if version == "@project-version@" then
+  if string.find(version, "project-version", 1, true) then
     return "dev"
   end
 
