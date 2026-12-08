@@ -1,0 +1,81 @@
+local Addon = require("spec.support.addon")
+
+describe("MessageView", function()
+  it("should display welcome message in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+    local version = "0.1.0"
+
+    local expectedMessage = "|cffff8000Craft Journey|r: version |cff00ccff0.1.0|r loaded."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.enUS, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display welcome message in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+    local version = "0.1.0"
+
+    local expectedMessage = "|cffff8000Craft Journey|r : version |cff00ccff0.1.0|r chargée."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.frFR, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display help in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+
+    local expectedMessage = "|cffff8000Craft Journey|r : aucune commande disponible pour l'instant."
+    local actualMessage = ns.MessageView.help(ns.Locales.frFR)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display help in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+
+    local expectedMessage = "|cffff8000Craft Journey|r: no commands available yet."
+    local actualMessage = ns.MessageView.help(ns.Locales.enUS)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display dev when the version is not replaced in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+    local version = "@project-version@"
+
+    local expectedMessage = "|cffff8000Craft Journey|r: version |cff00ccffdev|r loaded."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.enUS, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display dev when the version is not replaced in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+    local version = "@project-version@"
+
+    local expectedMessage = "|cffff8000Craft Journey|r : version |cff00ccffdev|r chargée."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.frFR, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display version without 'v' in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+    local version = "v2.3.5"
+
+    local expectedMessage = "|cffff8000Craft Journey|r: version |cff00ccff2.3.5|r loaded."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.enUS, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display version without 'v' in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+    local version = "v2.3.5"
+
+    local expectedMessage = "|cffff8000Craft Journey|r : version |cff00ccff2.3.5|r chargée."
+    local actualMessage = ns.MessageView.welcome(ns.Locales.frFR, version)
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+end)

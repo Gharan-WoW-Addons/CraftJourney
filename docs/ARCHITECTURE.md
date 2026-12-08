@@ -6,19 +6,30 @@ How Craft Journey is organized: its layers, its files, and the words it uses. Fo
 
 ## Layers
 
-The addon is split into layers. Dependencies only point inwards, towards the domain.
+The addon follows a layered MVC design: each layer has its own folder in `src/`.
 
-| Layer | Role | Depends on the WoW API | Tested with |
-| --- | --- | --- | --- |
-| **Domain** | Business rules: orders, recipes, reagent chain, totals, chat messages | No, pure Lua | Unit tests |
-| **Locales** | One translation table per language: the sentences shown to the player | No, data only | Through the domain tests |
-| **Controllers** | Handle game events and player actions (slash commands), call the domain, refresh the views (the *C* of MVC) | Yes | Tests with a fake game API, then in game |
-| **Adapters** *(to come)* | Read the game: bags, bank, professions, saved variables | Yes | In game |
-| **Views** *(to come)* | Frames shown to the player (the *V* of MVC) | Yes | In game |
+| Layer | Folder | Role | Depends on the WoW API | Tested with |
+| --- | --- | --- | --- | --- |
+| **Controllers** | `Controllers/` | Entry points: one controller per game event or player input. They read what the game gives, call the other layers and display the result (the *C* of MVC) | Yes | A fake game API, then in game |
+| **Router** *(to come)* | `Router/` | Routing of the `/cj` slash command: finds the subcommand typed and calls the action a controller declared for it | No, pure Lua | Unit tests |
+| **Services** *(to come)* | `Services/` | Business use cases: count the cached recipes, create an order… | No, pure Lua | Unit tests, with fake repositories |
+| **Repositories** *(to come)* | `Repositories/` | Read and write external data: saved variables, bags, bank, professions | Yes | In game |
+| **Domain** *(to come)* | `Domain/` | Business models only: recipe, order, reagent, stock | No, pure Lua | Unit tests |
+| **Views** | `Views/` | What the player sees: chat messages today, frames later (the *V* of MVC) | Chat: no (returns text). Frames: yes | Unit tests (chat), in game (frames) |
+| **Locales** | `Locales/` | One translation table per language, and the choice of the table for the client language | No, pure Lua | Unit tests |
+| **Utils** *(to come)* | `Utils/` | Generic helpers (text processing…) | No, pure Lua | Unit tests |
 
-The domain never calls the WoW API. It receives what it needs from the outer layers (the translation table, the version, later the stock), which keeps it testable outside the game.
+Controllers call the services, the router and the views. Services use the repositories and the domain. The domain depends on nothing.
 
-Translations hold sentences only. Formatting that is the same in every language (colors, the chat prefix) belongs to the domain, so a translator cannot break it.
+Only the controllers and the repositories call the WoW API. Every other layer receives what it needs (the translation table, the version, later the stock), which keeps it testable outside the game.
+
+Translations hold sentences only. Formatting that is the same in every language (colors, the chat prefix) belongs to the views, so a translator cannot break it.
+
+`Utils/` only takes functions that know nothing about the addon: they could be copied as is into another addon. Anything specific to Craft Journey belongs to a layer.
+
+### Naming
+
+A module is named after its resource and its layer, in the singular: `LoginController`, `SlashCommandController`, `MessageView`, later `RecipeService`, `RecipeRepository`. The domain keeps the bare name of the model: `Recipe`, `Order`. A module lives in a file of the same name, in the folder of its layer.
 
 ## Files
 
@@ -28,13 +39,16 @@ src/
   Locales/
     enUS.lua              English translation table (fallback for every other language)
     frFR.lua              French translation table
-  Domain/
-    Message.lua           Chat messages: welcome, help, colored prefix
-  Controller.lua          Login event and the /cj command
+    Locale.lua            Picks the translation table of a language, English by default
+  Views/
+    MessageView.lua       Chat messages: welcome, help, colored prefix
+  Controllers/
+    LoginController.lua           Welcome message at login (PLAYER_LOGIN event)
+    SlashCommandController.lua    The /cj slash command
 spec/                     Tests, mirroring src/
-  Domain/
-    Message_spec.lua      Unit tests of the domain
-  Controller_spec.lua     Controller tests, with a fake game API
+  Locales/Locale_spec.lua
+  Views/MessageView_spec.lua
+  Controllers/            Controller tests, with a fake game API
   support/addon.lua       Test helper: loads addon files the way the game does
 scripts/
   sync-to-game.sh         Copies the working copy to the game's AddOns folder
@@ -45,32 +59,37 @@ Only the `.toc` sits at the root, as the game requires. The root otherwise holds
 
 ### Load order
 
-The game loads the files listed in the `.toc` from top to bottom, all sharing the same namespace table `ns`. A file can only use what earlier files put in `ns`, so the order follows the layers: locales, then domain, then controllers.
+The game loads the files listed in the `.toc` from top to bottom, all sharing the same namespace table `ns`. A file can only use what earlier files put in `ns`, so the order follows the layers, from the inside out: locales, utils, domain, repositories, services, views, router, then controllers.
 
 ## Flow of a message
 
 At login:
 
-1. The game sends `PLAYER_LOGIN` to the controller.
-2. The controller picks the translation table for the client language (English if the language is not translated) and reads the version from the `.toc`.
-3. It calls `Message.welcome`, which colors the version, fills the translated sentence and adds the colored prefix.
+1. The game sends `PLAYER_LOGIN` to `LoginController`.
+2. The controller asks the game for its language (`GetLocale`) and gets the matching translation table from `Locale.get`, English if the language is not translated. It reads the version from the `.toc`.
+3. It calls `MessageView.welcome`, which colors the version, fills the translated sentence and adds the colored prefix.
 4. The controller prints the result in the chat.
 
-When the player types `/cj`, the game calls the handler stored in `SlashCmdList`; the controller then follows the same path with `Message.help`.
+When the player types `/cj`, the game calls the handler that `SlashCommandController` stored in `SlashCmdList`; the controller then follows the same path with `MessageView.help`.
+
+## Errors
+
+- **Errors shown to the player** (an unknown subcommand, for example) are expected cases, not exceptions: the code returns them as a result, and their sentence lives once in the translation tables.
+- **Programming errors**, which should never happen, are raised with `error()`. A shared `src/Errors.lua` module will hold them when the first one is needed.
 
 ## Globals
 
 WoW shares one global environment between all addons, so the addon shares its modules through `ns`, never through globals (see [CONTRIBUTING.md](../CONTRIBUTING.md#no-globals)).
 
-The only exception is what the game itself reads from the global environment. A slash command is registered by setting `SLASH_CRAFTJOURNEY1` and storing its handler in the game table `SlashCmdList`. These names are declared in the `globals` list of `.luacheckrc`, and only the controllers write them.
+The only exception is what the game itself reads from the global environment. A slash command is registered by setting `SLASH_CRAFTJOURNEY1` and storing its handler in the game table `SlashCmdList`. These names are declared in the `globals` list of `.luacheckrc`, and only `SlashCommandController` writes them.
 
 ## Tests
 
-- **Domain**: unit tests in pure Lua, no fake needed. A private function (`local function`) cannot be reached from a test: it is tested through the public functions that use it.
-- **Controllers**: the test loads the real locales, domain and controller, and replaces only the game (`CreateFrame`, `GetLocale`, `SlashCmdList`, `print`…). It checks that the layers fit together.
+- **Pure Lua layers** (locales, views, domain, services, router, utils): unit tests, no fake of the game. A private function (`local function`) cannot be reached from a test: it is tested through the public functions that use it.
+- **Controllers**: the test loads the real locales, views and controller, and replaces only the game (`CreateFrame`, `GetLocale`, `SlashCmdList`, `print`…). Fake only what the controller under test calls. The test checks that the layers fit together.
 - **In game**: the final check, with the real game.
 
-A fake replaces what we do not control (the game) or, later, another domain module used by the one under test. Never a private function of the module itself.
+A fake replaces what we do not control (the game) or another module used by the one under test (a repository behind a service, for example). Never a private function of the module itself.
 
 ## Ubiquitous language
 

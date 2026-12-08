@@ -12,5 +12,7 @@
 
 src\Locales\enUS.lua
 src\Locales\frFR.lua
-src\Domain\Message.lua
-src\Controller.lua
+src\Locales\Locale.lua
+src\Views\MessageView.lua
+src\Controllers\LoginController.lua
+src\Controllers\SlashCommandController.lua

@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local Message = {}
+local MessageView = {}
 
 local function prefix(L, text)
   local prefixTemplate = L.CHAT_PREFIX
@@ -20,7 +20,7 @@ local function displayedVersion(version)
   return version
 end
 
-function Message.welcome(L, version)
+function MessageView.welcome(L, version)
   local template = L.WELCOME_MESSAGE
   version = displayedVersion(version)
   local coloredVersion = "|cff00ccff" .. version .. "|r"
@@ -29,10 +29,10 @@ function Message.welcome(L, version)
   return prefix(L, message)
 end
 
-function Message.help(L)
+function MessageView.help(L)
   local helpTemplate = L.HELP_MESSAGE
 
   return prefix(L, helpTemplate)
 end
 
-ns.Message = Message
+ns.MessageView = MessageView

@@ -272,7 +272,7 @@ Lua n'a ni classes ni interfaces, mais les principes s'appliquent quand même :
 - **Ouvert/fermé** : ajoutez un comportement avec de nouveaux modules ou de nouvelles tables, pas en empilant des `if` dans les modules existants.
 - **Substitution de Liskov** : un objet qui en remplace un autre (un faux stock dans les tests, par exemple) respecte le même contrat : mêmes fonctions, mêmes valeurs de retour.
 - **Ségrégation des interfaces** : passez une fonction ou une petite table avec seulement ce qui est nécessaire, pas l'addon entier.
-- **Inversion des dépendances** : le domaine dépend de contrats, les adaptateurs les fournissent. Injectez les dépendances, ne les récupérez jamais dans une variable globale.
+- **Inversion des dépendances** : le domaine et les services dépendent de contrats, les repositories les fournissent. Injectez les dépendances, ne les récupérez jamais dans une variable globale.
 
 Exemple : le domaine reçoit le stock par son constructeur, les tests peuvent donc injecter un faux.
 
@@ -308,7 +308,7 @@ local order = Order.new({ reagents = { wool } }, 4, stock)
 assert(order:missing(wool) == 7) -- 4 × 3 needed, 5 owned
 ```
 
-En jeu, un adaptateur fournit le vrai stock en lisant les sacs et la banque.
+En jeu, un repository fournit le vrai stock en lisant les sacs et la banque.
 
 ### Pas de variable globale
 

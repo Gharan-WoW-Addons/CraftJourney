@@ -270,7 +270,7 @@ Lua has no classes or interfaces, but the principles still apply:
 - **Open/closed**: add behavior with new modules or tables, not by piling `if` statements in existing ones.
 - **Liskov substitution**: an object that replaces another (a fake stock in tests, for example) honors the same contract: same functions, same return values.
 - **Interface segregation**: pass a function or a small table with only what is needed, not the whole addon.
-- **Dependency inversion**: the domain depends on contracts, the adapters provide them. Inject dependencies, never fetch them from a global.
+- **Dependency inversion**: the domain and the services depend on contracts, the repositories provide them. Inject dependencies, never fetch them from a global.
 
 Example: the domain receives the stock through a constructor, so tests can inject a fake.
 
@@ -306,7 +306,7 @@ local order = Order.new({ reagents = { wool } }, 4, stock)
 assert(order:missing(wool) == 7) -- 4 × 3 needed, 5 owned
 ```
 
-In game, an adapter provides the real stock by reading the bags and the bank.
+In game, a repository provides the real stock by reading the bags and the bank.
 
 ### No globals
 
