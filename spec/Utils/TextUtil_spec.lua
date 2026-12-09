@@ -7,7 +7,7 @@ describe("TextUtil", function()
 
     local actualText = ns.TextUtil.splitFirstWord("help")
 
-    assert.are.equals(expectedText, actualText)
+    assert.are.equal(expectedText, actualText)
   end)
 
   it("should split the first word from the rest", function()
@@ -17,8 +17,8 @@ describe("TextUtil", function()
 
     local actualFirstWord, actualRestWords = ns.TextUtil.splitFirstWord("count Cuir moyen")
 
-    assert.are.equals(expectedFirstWord, actualFirstWord)
-    assert.are.equals(expectedRestWords, actualRestWords)
+    assert.are.equal(expectedFirstWord, actualFirstWord)
+    assert.are.equal(expectedRestWords, actualRestWords)
   end)
 
   it("should remove the spaces around the text", function()
@@ -28,8 +28,8 @@ describe("TextUtil", function()
 
     local actualFirstWord, actualRestWords = ns.TextUtil.splitFirstWord("  count Cuir moyen  ")
 
-    assert.are.equals(expectedFirstWord, actualFirstWord)
-    assert.are.equals(expectedRestWords, actualRestWords)
+    assert.are.equal(expectedFirstWord, actualFirstWord)
+    assert.are.equal(expectedRestWords, actualRestWords)
   end)
 
   it("should ignore the extra spaces between the first word and the rest", function()
@@ -39,7 +39,7 @@ describe("TextUtil", function()
 
     local actualFirstWord, actualRestWords = ns.TextUtil.splitFirstWord("count   Cuir moyen")
 
-    assert.are.equals(expectedFirstWord, actualFirstWord)
-    assert.are.equals(expectedRestWords, actualRestWords)
+    assert.are.equal(expectedFirstWord, actualFirstWord)
+    assert.are.equal(expectedRestWords, actualRestWords)
   end)
 end)
