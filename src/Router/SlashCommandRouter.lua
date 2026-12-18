@@ -6,17 +6,23 @@ local subCommands = {}
 
 local DEFAULT_SUBCOMMAND = "help"
 
+local function transformName(name)
+  name = string.lower(name)
+
+  if name == "" then
+    name = DEFAULT_SUBCOMMAND
+  end
+
+  return name
+end
+
 function SlashCommandRouter.register(subCommand)
   subCommands[subCommand.name] = subCommand
 end
 
 function SlashCommandRouter.dispatch(input)
   local name, args = ns.TextUtil.splitFirstWord(input)
-  name = string.lower(name)
-
-  if name == "" then
-    name = DEFAULT_SUBCOMMAND
-  end
+  name = transformName(name)
 
   local subCommand = subCommands[name]
 
