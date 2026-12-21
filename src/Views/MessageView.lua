@@ -29,8 +29,15 @@ function MessageView.welcome(L, version)
   return prefix(L, message)
 end
 
-function MessageView.help(L)
-  local helpTemplate = L.HELP_MESSAGE
+function MessageView.help(L, subCommands)
+  local helpTitle = L.HELP_TITLE
+  local helpTemplate = helpTitle
+  local subLine = "/cj %s - %s"
+  for _, subCommand in ipairs(subCommands) do
+    local commandName = subCommand.name
+    local subcommandHelp = string.format(subLine, commandName, L["HELP_" .. string.upper(commandName)])
+    helpTemplate = helpTemplate .. "\n" .. subcommandHelp
+  end
 
   return prefix(L, helpTemplate)
 end

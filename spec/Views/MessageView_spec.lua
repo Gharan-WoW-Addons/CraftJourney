@@ -23,18 +23,24 @@ describe("MessageView", function()
 
   it("should display help in French", function()
     local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+    local subCommands = {
+      { name = "help" },
+    }
+    local expectedMessage = "|cffff8000Craft Journey|r : commandes disponibles\n/cj help - affiche cette aide"
 
-    local expectedMessage = "|cffff8000Craft Journey|r : aucune commande disponible pour l'instant."
-    local actualMessage = ns.MessageView.help(ns.Locales.frFR)
+    local actualMessage = ns.MessageView.help(ns.Locales.frFR, subCommands)
 
     assert.are.equal(expectedMessage, actualMessage)
   end)
 
   it("should display help in English", function()
     local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+    local subCommands = {
+      { name = "help" },
+    }
+    local expectedMessage = "|cffff8000Craft Journey|r: available commands\n/cj help - show this help"
 
-    local expectedMessage = "|cffff8000Craft Journey|r: no commands available yet."
-    local actualMessage = ns.MessageView.help(ns.Locales.enUS)
+    local actualMessage = ns.MessageView.help(ns.Locales.enUS, subCommands)
 
     assert.are.equal(expectedMessage, actualMessage)
   end)

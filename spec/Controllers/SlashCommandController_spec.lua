@@ -36,7 +36,7 @@ describe("SlashCommandController", function()
   end)
 
   it("should show the help in French when the player types /cj", function()
-    local expectedMessage = "|cffff8000Craft Journey|r : aucune commande disponible pour l'instant."
+    local expectedMessage = "|cffff8000Craft Journey|r : commandes disponibles\n/cj help - affiche cette aide"
 
     SlashCmdList.CRAFTJOURNEY("")
     local actualMessage = printed
@@ -49,7 +49,7 @@ describe("SlashCommandController", function()
       return "enUS"
     end
 
-    local expectedMessage = "|cffff8000Craft Journey|r: no commands available yet."
+    local expectedMessage = "|cffff8000Craft Journey|r: available commands\n/cj help - show this help"
 
     SlashCmdList.CRAFTJOURNEY("")
     local actualMessage = printed
@@ -90,5 +90,19 @@ describe("SlashCommandController", function()
     assert.has_error(function()
       SlashCmdList.CRAFTJOURNEY("broken")
     end, "boom")
+  end)
+
+  it("should list a new subcommand in the help", function()
+    ns.SlashCommandRouter.register({
+      name = "count",
+    })
+    ns.Locales.frFR.HELP_COUNT = "compte les objets"
+    local expectedMessage =
+      "|cffff8000Craft Journey|r : commandes disponibles\n/cj count - compte les objets\n/cj help - affiche cette aide"
+
+    SlashCmdList.CRAFTJOURNEY("")
+    local actualMessage = printed
+
+    assert.are.equal(expectedMessage, actualMessage)
   end)
 end)
