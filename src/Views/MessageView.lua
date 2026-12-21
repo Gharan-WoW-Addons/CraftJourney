@@ -35,4 +35,10 @@ function MessageView.help(L)
   return prefix(L, helpTemplate)
 end
 
+function MessageView.error(L, code)
+  local errorTemplate = L["ERROR_" .. code]
+
+  return prefix(L, errorTemplate)
+end
+
 ns.MessageView = MessageView

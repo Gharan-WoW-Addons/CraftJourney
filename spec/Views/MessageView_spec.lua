@@ -78,4 +78,22 @@ describe("MessageView", function()
 
     assert.are.equal(expectedMessage, actualMessage)
   end)
+
+  it("should display the unknown command error in French", function()
+    local ns = Addon.load("src/Locales/frFR.lua", "src/Views/MessageView.lua")
+    local expectedMessage = "|cffff8000Craft Journey|r : commande inconnue. Tape /cj help pour la liste des commandes."
+
+    local actualMessage = ns.MessageView.error(ns.Locales.frFR, "UNKNOWN_SUBCOMMAND")
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should display the unknown command error in English", function()
+    local ns = Addon.load("src/Locales/enUS.lua", "src/Views/MessageView.lua")
+    local expectedMessage = "|cffff8000Craft Journey|r: unknown command. Type /cj help for the list of commands."
+
+    local actualMessage = ns.MessageView.error(ns.Locales.enUS, "UNKNOWN_SUBCOMMAND")
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
 end)

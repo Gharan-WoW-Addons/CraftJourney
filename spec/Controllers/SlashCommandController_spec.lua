@@ -64,4 +64,47 @@ describe("SlashCommandController", function()
 
     assert.are.equal(expectedMessage, actualMessage)
   end)
+
+  it("should show an error in French when the player types an unknown command", function()
+    Addon.load(
+      "src/Locales/enUS.lua",
+      "src/Locales/frFR.lua",
+      "src/Locales/Locale.lua",
+      "src/Views/MessageView.lua",
+      "src/Utils/TextUtil.lua",
+      "src/Errors.lua",
+      "src/Router/SlashCommandRouter.lua",
+      "src/Controllers/HelpController.lua",
+      "src/Controllers/SlashCommandController.lua"
+    )
+    local expectedMessage = "|cffff8000Craft Journey|r : commande inconnue. Tape /cj help pour la liste des commandes."
+
+    SlashCmdList.CRAFTJOURNEY("bad subcommand")
+    local actualMessage = printed
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should show an error in English when the player types an unknown command", function()
+    _G.GetLocale = function()
+      return "enUS"
+    end
+    Addon.load(
+      "src/Locales/enUS.lua",
+      "src/Locales/frFR.lua",
+      "src/Locales/Locale.lua",
+      "src/Views/MessageView.lua",
+      "src/Utils/TextUtil.lua",
+      "src/Errors.lua",
+      "src/Router/SlashCommandRouter.lua",
+      "src/Controllers/HelpController.lua",
+      "src/Controllers/SlashCommandController.lua"
+    )
+    local expectedMessage = "|cffff8000Craft Journey|r: unknown command. Type /cj help for the list of commands."
+
+    SlashCmdList.CRAFTJOURNEY("bad subcommand")
+    local actualMessage = printed
+
+    assert.are.equal(expectedMessage, actualMessage)
+  end)
 end)
