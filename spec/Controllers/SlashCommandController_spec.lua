@@ -28,6 +28,10 @@ describe("SlashCommandController", function()
       "src/Locales/frFR.lua",
       "src/Locales/Locale.lua",
       "src/Views/MessageView.lua",
+      "src/Utils/TextUtil.lua",
+      "src/Errors.lua",
+      "src/Router/SlashCommandRouter.lua",
+      "src/Controllers/HelpController.lua",
       "src/Controllers/SlashCommandController.lua"
     )
     local expectedMessage = "|cffff8000Craft Journey|r : aucune commande disponible pour l'instant."
@@ -47,6 +51,10 @@ describe("SlashCommandController", function()
       "src/Locales/frFR.lua",
       "src/Locales/Locale.lua",
       "src/Views/MessageView.lua",
+      "src/Utils/TextUtil.lua",
+      "src/Errors.lua",
+      "src/Router/SlashCommandRouter.lua",
+      "src/Controllers/HelpController.lua",
       "src/Controllers/SlashCommandController.lua"
     )
     local expectedMessage = "|cffff8000Craft Journey|r: no commands available yet."

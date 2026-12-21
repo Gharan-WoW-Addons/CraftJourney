@@ -14,5 +14,9 @@ src\Locales\enUS.lua
 src\Locales\frFR.lua
 src\Locales\Locale.lua
 src\Views\MessageView.lua
+src\Utils\TextUtil.lua
+src\Errors.lua
+src\Router\SlashCommandRouter.lua
 src\Controllers\LoginController.lua
+src\Controllers\HelpController.lua
 src\Controllers\SlashCommandController.lua
