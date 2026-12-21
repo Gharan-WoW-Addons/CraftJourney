@@ -6,6 +6,8 @@ exclude_files = {
   "lua_modules/",
   ".luarocks/",
   ".release/",
+  -- Type definitions for the language server only (no code to check).
+  "spec/support/luassert_meta.lua",
 }
 
 -- Tests run with busted: allow its globals (describe, it, assert...) in specs only.
