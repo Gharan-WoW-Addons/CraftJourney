@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local Message = {}
+local MessageView = {}
 
 local function prefix(L, text)
   local prefixTemplate = L.CHAT_PREFIX
@@ -20,7 +20,7 @@ local function displayedVersion(version)
   return version
 end
 
-function Message.welcome(L, version)
+function MessageView.welcome(L, version)
   local template = L.WELCOME_MESSAGE
   version = displayedVersion(version)
   local coloredVersion = "|cff00ccff" .. version .. "|r"
@@ -29,10 +29,23 @@ function Message.welcome(L, version)
   return prefix(L, message)
 end
 
-function Message.help(L)
-  local helpTemplate = L.HELP_MESSAGE
+function MessageView.help(L, subCommands)
+  local helpTitle = L.HELP_TITLE
+  local helpTemplate = helpTitle
+  local subLine = "/cj %s - %s"
+  for _, subCommand in ipairs(subCommands) do
+    local commandName = subCommand.name
+    local subcommandHelp = string.format(subLine, commandName, L["HELP_" .. string.upper(commandName)])
+    helpTemplate = helpTemplate .. "\n" .. subcommandHelp
+  end
 
   return prefix(L, helpTemplate)
 end
 
-ns.Message = Message
+function MessageView.error(L, code)
+  local errorTemplate = L["ERROR_" .. code]
+
+  return prefix(L, errorTemplate)
+end
+
+ns.MessageView = MessageView
