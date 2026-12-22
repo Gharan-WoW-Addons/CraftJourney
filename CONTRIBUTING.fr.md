@@ -141,7 +141,7 @@ Tout ce qui est propre au projet vit dans le projet : Lua, ses paquets et le for
 | [busted](https://lunarmodules.github.io/busted/) | 2.3.0 | Tests unitaires |
 | [LuaCov](https://lunarmodules.github.io/luacov/) | 0.17.0 | Couverture des tests |
 | [Luacheck](https://luacheck.readthedocs.io/) | 1.2.0 | Analyse statique (variables non définies ou inutilisées, globales…) |
-| [StyLua](https://github.com/JohnnyMorganz/StyLua) | 2.6.0 | Formateur de code |
+| [StyLua](https://github.com/JohnnyMorganz/StyLua) | 2.7.0 | Formateur de code |
 
 ### Installation
 
@@ -161,11 +161,11 @@ luarocks install luacheck 1.2.0-1
 
 # StyLua : binaire de la release GitHub, dans le même dossier
 # (macOS Intel : stylua-macos-x86_64.zip, Linux : stylua-linux-x86_64.zip)
-curl -L -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-aarch64.zip
+curl -L -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-aarch64.zip
 unzip -o /tmp/stylua.zip -d lua_modules/bin && chmod +x lua_modules/bin/stylua
 ```
 
-Sous Windows, [hererocks](https://github.com/luarocks/hererocks) a besoin de MinGW ou de Visual Studio, l'environnement s'active avec `lua_modules\bin\activate.bat` (ou `activate.ps1`), et StyLua vient de `stylua-windows-x86_64.zip`.
+Sous Windows, [hererocks](https://github.com/luarocks/hererocks) a besoin de MinGW ou de Visual Studio, l'environnement s'active avec `lua_modules\bin\activate.bat` (ou `activate.ps1`), et StyLua vient de `stylua-windows-x86_64.zip` (`stylua-windows-aarch64.zip` sur ARM).
 
 [hererocks](https://github.com/luarocks/hererocks) est lancé avec `pipx run` : il n'est pas installé, il ne sert qu'à créer `lua_modules/`.
 

@@ -27,7 +27,7 @@ env:
   BUSTED_VERSION: "2.3.0-1"
   LUACOV_VERSION: "0.17.0-1"
   LUACHECK_VERSION: "1.2.0-1"
-  STYLUA_VERSION: "2.6.0"
+  STYLUA_VERSION: "2.7.0"
 
 jobs:
   lint:

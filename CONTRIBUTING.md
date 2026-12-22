@@ -139,7 +139,7 @@ Everything specific to the project lives in the project: Lua, its packages and t
 | [busted](https://lunarmodules.github.io/busted/) | 2.3.0 | Unit tests |
 | [LuaCov](https://lunarmodules.github.io/luacov/) | 0.17.0 | Test coverage |
 | [Luacheck](https://luacheck.readthedocs.io/) | 1.2.0 | Static analysis (undefined or unused variables, globals…) |
-| [StyLua](https://github.com/JohnnyMorganz/StyLua) | 2.6.0 | Code formatter |
+| [StyLua](https://github.com/JohnnyMorganz/StyLua) | 2.7.0 | Code formatter |
 
 ### Install
 
@@ -159,11 +159,11 @@ luarocks install luacheck 1.2.0-1
 
 # StyLua: binary of the GitHub release, in the same folder
 # (macOS Intel: stylua-macos-x86_64.zip, Linux: stylua-linux-x86_64.zip)
-curl -L -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-aarch64.zip
+curl -L -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-aarch64.zip
 unzip -o /tmp/stylua.zip -d lua_modules/bin && chmod +x lua_modules/bin/stylua
 ```
 
-On Windows, [hererocks](https://github.com/luarocks/hererocks) needs MinGW or Visual Studio, the environment is activated with `lua_modules\bin\activate.bat` (or `activate.ps1`), and StyLua comes from `stylua-windows-x86_64.zip`.
+On Windows, [hererocks](https://github.com/luarocks/hererocks) needs MinGW or Visual Studio, the environment is activated with `lua_modules\bin\activate.bat` (or `activate.ps1`), and StyLua comes from `stylua-windows-x86_64.zip` (`stylua-windows-aarch64.zip` on ARM).
 
 [hererocks](https://github.com/luarocks/hererocks) is run with `pipx run`: it is not installed, it is only needed to create `lua_modules/`.
 
