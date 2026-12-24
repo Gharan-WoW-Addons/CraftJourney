@@ -9,6 +9,7 @@
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1858807
 ## X-Wago-ID: 56nbva69
+## SavedVariables: CraftJourneyDB
 
 src\Locales\enUS.lua
 src\Locales\frFR.lua
@@ -17,6 +18,9 @@ src\Utils\TextUtil.lua
 src\Errors.lua
 src\Views\MessageView.lua
 src\Router\SlashCommandRouter.lua
+src\Domain\Character.lua
+src\Repositories\CharacterRepository.lua
+src\Services\CharacterService.lua
 src\Controllers\LoginController.lua
 src\Controllers\HelpController.lua
 src\Controllers\SlashCommandController.lua

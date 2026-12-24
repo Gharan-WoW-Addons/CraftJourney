@@ -4,6 +4,11 @@ describe("LoginController", function()
   local handler
   local printed
   local originalPrint = print
+  local ns
+  local characterFirstName = "Gharan"
+  local characterSurname = "Tankenmousse"
+  local characterLevel = 33
+  local recordedCharacters
 
   before_each(function()
     _G.GetLocale = function()
@@ -28,6 +33,29 @@ describe("LoginController", function()
     _G.print = function(text)
       printed = text
     end
+
+    _G.UnitName = function()
+      return characterFirstName, characterSurname
+    end
+
+    _G.UnitLevel = function()
+      return characterLevel
+    end
+
+    ns = Addon.load(
+      "src/Locales/enUS.lua",
+      "src/Locales/frFR.lua",
+      "src/Locales/Locale.lua",
+      "src/Views/MessageView.lua",
+      "src/Controllers/LoginController.lua"
+    )
+
+    recordedCharacters = {}
+    ns.CharacterService = {
+      recordCharacter = function(gameCharacter)
+        table.insert(recordedCharacters, gameCharacter)
+      end,
+    }
   end)
 
   after_each(function()
@@ -35,16 +63,12 @@ describe("LoginController", function()
     _G.C_AddOns = nil
     _G.CreateFrame = nil
     _G.print = originalPrint
+    recordedCharacters = {}
+    _G.UnitName = nil
+    _G.UnitLevel = nil
   end)
 
   it("should greet the player in French at login", function()
-    Addon.load(
-      "src/Locales/enUS.lua",
-      "src/Locales/frFR.lua",
-      "src/Locales/Locale.lua",
-      "src/Views/MessageView.lua",
-      "src/Controllers/LoginController.lua"
-    )
     local expectedMessage = "|cffff8000Craft Journey|r : version |cff00ccff0.1.0|r chargée."
 
     handler(nil, "PLAYER_LOGIN")
@@ -57,18 +81,19 @@ describe("LoginController", function()
     _G.GetLocale = function()
       return "deDE"
     end
-    Addon.load(
-      "src/Locales/enUS.lua",
-      "src/Locales/frFR.lua",
-      "src/Locales/Locale.lua",
-      "src/Views/MessageView.lua",
-      "src/Controllers/LoginController.lua"
-    )
     local expectedMessage = "|cffff8000Craft Journey|r: version |cff00ccff0.1.0|r loaded."
 
     handler(nil, "PLAYER_LOGIN")
     local actualMessage = printed
 
     assert.are.equal(expectedMessage, actualMessage)
+  end)
+
+  it("should record the player character at login", function()
+    local expectedGameCharacter = { name = "Gharan Tankenmousse", level = characterLevel }
+
+    handler(nil, "PLAYER_LOGIN")
+
+    assert.are.same(expectedGameCharacter, recordedCharacters[1])
   end)
 end)
